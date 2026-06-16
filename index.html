@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>North Reach — Pricing Model</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #080e1a;
+  color: #e0eaf5;
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, #0d1a30, #0a1220);
+  border-bottom: 1px solid #1e3050;
+  padding: 22px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.logo-area { display: flex; align-items: center; gap: 14px; }
+.header-sub { font-size: 0.78rem; color: #6a8faf; margin-top: 3px; }
+.header-title { font-size: 1.2rem; font-weight: 800; color: #fff; }
+.reset-btn {
+  background: none; border: 1px solid #2a3a50; color: #4a6a8a;
+  font-size: 0.75rem; padding: 6px 14px; border-radius: 6px;
+  cursor: pointer; transition: all 0.2s;
+}
+.reset-btn:hover { border-color: #ff6060; color: #ff8080; }
+
+/* ── LEGEND ── */
+.legend {
+  background: #0a1220;
+  border-bottom: 1px solid #1e3050;
+  padding: 8px 32px;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.legend-item { display: flex; align-items: center; gap: 7px; font-size: 0.75rem; color: #6a8faf; }
+.legend-dot {
+  width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0;
+}
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  padding: 20px 32px 0;
+  border-bottom: 1px solid #1e3050;
+  gap: 0;
+  overflow-x: auto;
+}
+.tab-btn {
+  background: none; border: none;
+  border-bottom: 3px solid transparent;
+  color: #6a8faf; font-size: 0.82rem; font-weight: 600;
+  padding: 10px 22px 12px; cursor: pointer;
+  white-space: nowrap; transition: all 0.2s; letter-spacing: 0.3px;
+}
+.tab-btn:hover { color: #a0c4e0; }
+.tab-btn.active { color: #2e6fff; border-bottom-color: #2e6fff; }
+
+/* ── MAIN ── */
+.main { padding: 28px 32px; max-width: 1000px; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── SECTION ── */
+.section { margin-bottom: 32px; }
+.section-title {
+  font-size: 0.8rem; font-weight: 700; letter-spacing: 1px;
+  color: #8fafc0; text-transform: uppercase;
+  background: #0d1a30;
+  border: 1px solid #1e3050;
+  border-bottom: none;
+  padding: 10px 16px;
+  border-radius: 8px 8px 0 0;
+}
+.section-note {
+  background: #1a2a1a;
+  border: 1px solid #2a4a2a;
+  border-top: none;
+  padding: 10px 16px;
+  font-size: 0.78rem;
+  color: #6aaf7a;
+  line-height: 1.5;
+}
+
+/* ── TABLE ── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #0a1220;
+  border: 1px solid #1a2840;
+  border-radius: 0 0 8px 8px;
+  overflow: hidden;
+}
+th {
+  background: #0f2040;
+  color: #8fafc0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 9px 14px;
+  text-align: left;
+  border-bottom: 1px solid #1e3050;
+}
+th.right { text-align: right; }
+td {
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  border-bottom: 1px solid #0e1e35;
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(46,111,255,0.04); }
+
+/* ROW TYPES */
+.row-total td {
+  background: #0f2040 !important;
+  font-weight: 700;
+  border-top: 2px solid #2e6fff;
+}
+.row-subtotal td { background: #0c1830 !important; font-weight: 600; }
+
+/* CELL TYPES */
+.cell-label { color: #c0daf0; }
+.cell-note { color: #4a6a8a; font-size: 0.78rem; font-style: italic; }
+.cell-right { text-align: right; }
+
+/* INPUT CELLS (blue — editable) */
+.inp-wrap {
+  display: flex; justify-content: flex-end; align-items: center;
+}
+.inp {
+  background: #0a1835;
+  border: 1px solid #1e3a6a;
+  border-radius: 5px;
+  color: #5599ff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 4px 8px;
+  text-align: right;
+  width: 110px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.inp:focus {
+  outline: none;
+  border-color: #2e6fff;
+  box-shadow: 0 0 0 2px rgba(46,111,255,0.2);
+}
+.inp::-webkit-inner-spin-button { opacity: 0.4; }
+
+/* FORMULA CELLS (black = auto-calculated) */
+.calc {
+  color: #c0daf0;
+  font-weight: 500;
+  text-align: right;
+  font-size: 0.85rem;
+}
+
+/* HIGHLIGHT CELLS */
+.calc-amber { color: #f59e0b; font-weight: 700; }
+.calc-red   { color: #f87171; font-weight: 700; }
+.calc-green { color: #4ade80; font-weight: 700; }
+.calc-blue  { color: #60a5fa; font-weight: 700; }
+
+/* TIER HEADERS */
+.tier-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.tier-card {
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  border: 1px solid #1e3050;
+}
+.tier-card.starter { background: #0d1f40; border-color: #1e4080; }
+.tier-card.growth  { background: #0a1f50; border-color: #2e4a90; }
+.tier-card.scale   { background: #080e2a; border-color: #1a2870; }
+.tier-name { font-size: 0.72rem; font-weight: 800; letter-spacing: 2px; color: #8fafc0; text-transform: uppercase; margin-bottom: 8px; }
+.tier-price-wrap { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 4px; }
+.tier-currency { font-size: 1rem; color: #6a8faf; font-weight: 600; }
+.tier-inp {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid #2e6fff;
+  color: #5599ff;
+  font-size: 1.8rem;
+  font-weight: 800;
+  font-family: inherit;
+  text-align: center;
+  width: 100px;
+}
+.tier-inp:focus { outline: none; border-bottom-color: #60a5fa; }
+.tier-label { font-size: 0.72rem; color: #4a6a8a; }
+.tier-margin {
+  margin-top: 10px;
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(0,0,0,0.2);
+}
+.tier-margin-pct { font-size: 1.4rem; font-weight: 800; }
+.tier-margin-lbl { font-size: 0.68rem; color: #6a8faf; text-transform: uppercase; letter-spacing: 0.5px; }
+.tier-margin-profit { font-size: 0.8rem; color: #8fafc0; margin-top: 2px; }
+
+/* FEATURES */
+.feat-check { color: #4ade80; font-size: 1rem; text-align: center; }
+.feat-cross  { color: #334466; font-size: 0.9rem; text-align: center; }
+
+/* PAYBACK TABLE */
+.payback-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.payback-card {
+  background: #0a1220;
+  border: 1px solid #1a2840;
+  border-radius: 10px;
+  padding: 16px;
+}
+.payback-tier { font-size: 0.7rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #6a8faf; margin-bottom: 12px; }
+.payback-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #0e1e35; font-size: 0.82rem; }
+.payback-row:last-child { border-bottom: none; }
+.payback-row-lbl { color: #8fafc0; }
+.payback-row-val { font-weight: 600; }
+
+/* SCALE TABLE */
+.scale-table th { background: #0c1830; }
+
+/* STRATEGY NOTES */
+.strategy-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.strategy-item {
+  background: #0a1220;
+  border: 1px solid #1a2840;
+  border-left: 3px solid #2e6fff;
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: #8fafc0;
+}
+.strategy-item strong { color: #c0daf0; display: block; margin-bottom: 3px; }
+
+@media (max-width: 640px) {
+  .header { padding: 16px; }
+  .tabs { padding: 16px 16px 0; }
+  .main { padding: 16px; }
+  .legend { padding: 8px 16px; }
+  .tier-wrap, .payback-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-area">
+    <svg width="120" height="40" viewBox="0 0 160 52" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="s1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#d4dfe8"/><stop offset="40%" style="stop-color:#ffffff"/><stop offset="100%" style="stop-color:#8fafc0"/>
+        </linearGradient>
+        <linearGradient id="s2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#8fafc0"/><stop offset="50%" style="stop-color:#c0d4e0"/><stop offset="100%" style="stop-color:#6a8fa8"/>
+        </linearGradient>
+      </defs>
+      <polygon points="18,48 18,12 26,12 38,36 38,12 46,12 46,48 38,48 26,24 26,48" fill="url(#s2)" opacity="0.75"/>
+      <polygon points="8,48 8,12 16,12 28,36 28,12 36,12 36,48 28,48 16,24 16,48" fill="url(#s1)"/>
+      <line x1="56" y1="8" x2="56" y2="52" stroke="#4a6070" stroke-width="1.2"/>
+      <text x="64" y="33" font-family="Arial" font-size="20" font-weight="800" letter-spacing="3" fill="#ffffff">NORTH</text>
+      <text x="65" y="48" font-family="Arial" font-size="12" font-weight="400" letter-spacing="6" fill="#8fafc0">REACH</text>
+    </svg>
+    <div>
+      <div class="header-title">Pricing & Cost Model</div>
+      <div class="header-sub">All amounts USD unless labelled AUD · Edit blue cells · Black cells auto-calculate</div>
+    </div>
+  </div>
+  <button class="reset-btn" onclick="resetAll()">Reset to defaults</button>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#0a1835;border:1px solid #1e3a6a;"></div>Editable input (blue)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#0a1220;border:1px solid #1a2840;"></div>Auto-calculated</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#1a2a10;border:1px solid #2a4a20;"></div>Strategy note</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(0)">📊 Cost Breakdown</button>
+  <button class="tab-btn" onclick="switchTab(1)">💰 Pricing & Margins</button>
+</div>
+
+<div class="main">
+
+<!-- ═══════════════════════════════
+     TAB 1 — COST BREAKDOWN
+════════════════════════════════ -->
+<div class="panel active" id="panel-0">
+
+  <!-- SECTION A -->
+  <div class="section">
+    <div class="section-title">A · Fixed Shared Monthly Costs</div>
+    <table>
+      <thead><tr>
+        <th style="width:40%">Item</th>
+        <th class="right" style="width:18%">USD/month</th>
+        <th style="width:42%">Notes</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="cell-label">Make.com (automation)</td>
+          <td class="cell-right"><div class="inp-wrap">$<input class="inp" id="a_make" type="number" value="9" min="0" oninput="calc()"></div></td>
+          <td class="cell-note">Pro plan</td>
+        </tr>
+        <tr>
+          <td class="cell-label">GoHighLevel — 1 client (Starter)</td>
+          <td class="cell-right"><div class="inp-wrap">$<input class="inp" id="a_ghl1" type="number" value="97" min="0" oninput="calc()"></div></td>
+          <td class="cell-note">Use until you have more than 1 client</td>
+        </tr>
+        <tr>
+          <td class="cell-label">GoHighLevel — 2+ clients (Pro)</td>
+          <td class="cell-right"><div class="inp-wrap">$<input class="inp" id="a_ghl2" type="number" value="297" min="0" oninput="calc()"></div></td>
+          <td class="cell-note">Switch to this when you scale</td>
+        </tr>
+        <tr>
+          <td class="cell-label">ChatGPT Plus / OpenAI budget</td>
+          <td class="cell-right"><div class="inp-wrap">$<input class="inp" id="a_oai" type="number" value="30" min="0" oninput="calc()"></div></td>
+          <td class="cell-note">GPT-4o mini API costs are negligible; this covers ChatGPT Plus</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Design & AI tools (Canva, Midjourney…)</td>
+          <td class="cell-right"><div class="inp-wrap">$<input class="inp" id="a_tools" type="number" value="125" min="0" oninput="calc()"></div></td>
+          <td class="cell-note">Estimated blended monthly spend</td>
+        </tr>
+        <tr class="row-total">
+          <td class="cell-label">Total fixed shared costs</td>
+          <td class="cell-right"><span class="calc" id="a_total">$261.00</span></td>
+          <td class="cell-note">Allocated per client based on how many you have</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION B -->
+  <div class="section">
+    <div class="section-title">B · Volume Assumptions — Per Client Per Month</div>
+    <table>
+      <thead><tr>
+        <th style="width:40%">Assumption</th>
+        <th class="right" style="width:18%">Value</th>
+        <th style="width:42%">Notes</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="cell-label">Missed calls per month</td>
+          <td class="cell-right"><div class="inp-wrap"><input class="inp" id="b_calls" type="number" value="200" min="0" oninput="calc()"></div></td>
+          <td class="cell-note">Typical solo/small plumbing business</td>
+        </tr>
+        <tr>
+          <td class="cell-label">SMS messages sent per call</td>
+          <td class="cell-right"><div class="inp-wrap"><input class="inp" id="b_sms_per" type="number" value="2" min="0" oninput="calc()"></div></td>
+          <td class="cell-note">Initial auto-reply + follow-up</td>
+        </tr>
+        <tr>
+          <td class="cell-label">SMS cost per segment (USD)</td>
+          <td class="cell-right"><div class="inp-wrap">$<input class="inp" id="b_sms_cost" type="number" value="0.05" min="0" step="0.001" oninput="calc()"></div></td>
+          <td class="cell-note">GHL LC Phone to AU — deducted from wallet</td>
+        </tr>
+        <tr>
+          <td class="cell-label">WhatsApp messages per month</td>
+          <td class="cell-right"><div class="inp-wrap"><input class="inp" id="b_wa" type="number" value="60" min="0" oninput="calc()"></div></td>
+          <td class="cell-note">Optional channel; lower volume than SMS</td>
+        </tr>
+        <tr>
+          <td class="cell-label">WhatsApp cost per message (USD)</td>
+          <td class="cell-right"><div class="inp-wrap">$<input class="inp" id="b_wa_cost" type="number" value="0.012" min="0" step="0.001" oninput="calc()"></div></td>
+          <td class="cell-note">Meta per-message rate (post Jul 2025)</td>
+        </tr>
+        <tr>
+          <td class="cell-label">OpenAI tokens per SMS (approx)</td>
+          <td class="cell-right"><div class="inp-wrap"><input class="inp" id="b_tokens" type="number" value="300" min="0" oninput="calc()"></div></td>
+          <td class="cell-note">Input + output tokens, GPT-4o mini</td>
+        </tr>
+        <tr>
+          <td class="cell-label">OpenAI cost per 1M tokens (USD)</td>
+          <td class="cell-right"><div class="inp-wrap">$<input class="inp" id="b_tok_cost" type="number" value="0.375" min="0" step="0.001" oninput="calc()"></div></td>
+          <td class="cell-note">Blended input/output rate, GPT-4o mini</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION C -->
+  <div class="section">
+    <div class="section-title">C · Per-Client Monthly Costs (auto-calculated)</div>
+    <table>
+      <thead><tr>
+        <th style="width:40%">Cost Item</th>
+        <th class="right" style="width:18%">USD/month</th>
+        <th style="width:42%">Formula basis</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="cell-label">GHL phone number (AU)</td>
+          <td class="cell-right"><div class="inp-wrap">$<input class="inp" id="c_phone" type="number" value="5" min="0" oninput="calc()"></div></td>
+          <td class="cell-note">Fixed — $5/month per number</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Domain name</td>
+          <td class="cell-right"><div class="inp-wrap">$<input class="inp" id="c_domain" type="number" value="0.83" min="0" step="0.01" oninput="calc()"></div></td>
+          <td class="cell-note">~$10/year ÷ 12</td>
+        </tr>
+        <tr>
+          <td class="cell-label">SMS costs</td>
+          <td class="cell-right"><span class="calc" id="c_sms">$20.00</span></td>
+          <td class="cell-note">Missed calls × SMS per call × cost/segment</td>
+        </tr>
+        <tr>
+          <td class="cell-label">WhatsApp costs</td>
+          <td class="cell-right"><span class="calc" id="c_wa">$0.72</span></td>
+          <td class="cell-note">WA messages × cost/message</td>
+        </tr>
+        <tr>
+          <td class="cell-label">OpenAI API costs</td>
+          <td class="cell-right"><span class="calc" id="c_oai">$0.05</span></td>
+          <td class="cell-note">SMS sent × tokens × rate/1M</td>
+        </tr>
+        <tr class="row-subtotal">
+          <td class="cell-label">Shared costs allocated (1-client)</td>
+          <td class="cell-right"><span class="calc" id="c_shared">$261.00</span></td>
+          <td class="cell-note">Make + GHL Starter + ChatGPT + Tools</td>
+        </tr>
+        <tr class="row-total">
+          <td class="cell-label">TOTAL COST TO SERVE ONE CLIENT</td>
+          <td class="cell-right"><span class="calc calc-blue" id="c_total">$287.60</span></td>
+          <td class="cell-note">Per month · all-in</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION D -->
+  <div class="section">
+    <div class="section-title">D · Google Ads — Client Acquisition Cost (CAC)</div>
+    <div class="section-note">
+      Strategy: Run Google Ads for a plumbing prospect during a 30-day free trial to generate leads and prove ROI. Once they see results, they pay. This ad spend is your cost to acquire that client.
+    </div>
+    <table>
+      <thead><tr>
+        <th style="width:40%">Assumption</th>
+        <th class="right" style="width:18%">Value</th>
+        <th style="width:42%">Notes</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="cell-label">Trial period (days)</td>
+          <td class="cell-right"><div class="inp-wrap"><input class="inp" id="d_days" type="number" value="30" min="1" oninput="calc()"></div></td>
+          <td class="cell-note">Recommended: 30-day proof of concept</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Daily Google Ads budget (AUD)</td>
+          <td class="cell-right"><div class="inp-wrap">A$<input class="inp" id="d_daily" type="number" value="40" min="0" oninput="calc()"></div></td>
+          <td class="cell-note">~$40/day = $1,200 AUD total trial budget</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Total trial ad spend (AUD)</td>
+          <td class="cell-right"><span class="calc" id="d_total_aud">A$1,200.00</span></td>
+          <td class="cell-note">Daily budget × trial days</td>
+        </tr>
+        <tr>
+          <td class="cell-label">USD/AUD exchange rate</td>
+          <td class="cell-right"><div class="inp-wrap"><input class="inp" id="d_fx" type="number" value="0.65" min="0.01" step="0.01" oninput="calc()"></div></td>
+          <td class="cell-note">Update to current rate</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Total trial ad spend (USD)</td>
+          <td class="cell-right"><span class="calc" id="d_total_usd">$780.00</span></td>
+          <td class="cell-note">AUD spend × exchange rate</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Avg cost-per-click — Sydney plumbing</td>
+          <td class="cell-right"><div class="inp-wrap">$<input class="inp" id="d_cpc" type="number" value="9.50" min="0.01" step="0.50" oninput="calc()"></div></td>
+          <td class="cell-note">Competitive AU market; range $6–$18 USD</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Estimated clicks from trial budget</td>
+          <td class="cell-right"><span class="calc" id="d_clicks">82</span></td>
+          <td class="cell-note">USD spend ÷ avg CPC</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Landing page conversion rate (%)</td>
+          <td class="cell-right"><div class="inp-wrap"><input class="inp" id="d_cvr" type="number" value="12" min="0" max="100" oninput="calc()">%</div></td>
+          <td class="cell-note">% of clicks that become enquiries/leads</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Est. leads generated for client</td>
+          <td class="cell-right"><span class="calc" id="d_leads">10</span></td>
+          <td class="cell-note">Clicks × conversion rate</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Your close rate — trial → paying client (%)</td>
+          <td class="cell-right"><div class="inp-wrap"><input class="inp" id="d_close" type="number" value="65" min="0" max="100" oninput="calc()">%</div></td>
+          <td class="cell-note">% of free trials that convert to paying</td>
+        </tr>
+        <tr>
+          <td class="cell-label">CAC — ad spend per paying client (USD)</td>
+          <td class="cell-right"><span class="calc calc-amber" id="d_cac_ads">$1,200.00</span></td>
+          <td class="cell-note">USD spend ÷ close rate</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Additional setup time (hours)</td>
+          <td class="cell-right"><div class="inp-wrap"><input class="inp" id="d_hours" type="number" value="4" min="0" oninput="calc()"> hrs</div></td>
+          <td class="cell-note">Your time to set up & manage the campaign</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Your hourly rate (USD)</td>
+          <td class="cell-right"><div class="inp-wrap">$<input class="inp" id="d_rate" type="number" value="75" min="0" oninput="calc()"></div></td>
+          <td class="cell-note">Value your time — adjust as needed</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Time cost (USD)</td>
+          <td class="cell-right"><span class="calc" id="d_time_cost">$300.00</span></td>
+          <td class="cell-note">Hours × hourly rate</td>
+        </tr>
+        <tr class="row-total">
+          <td class="cell-label">TOTAL CAC — ALL-IN (USD)</td>
+          <td class="cell-right"><span class="calc calc-red" id="d_cac_total">$1,500.00</span></td>
+          <td class="cell-note">Ad spend (per paying client) + time cost</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- end panel-0 -->
+
+
+<!-- ═══════════════════════════════
+     TAB 2 — PRICING & MARGINS
+════════════════════════════════ -->
+<div class="panel" id="panel-1">
+
+  <!-- TIER CARDS -->
+  <div class="section">
+    <div class="section-title">A · Pricing Tiers — Set Your Prices (AUD)</div>
+    <div style="background:#0a1220;border:1px solid #1a2840;border-top:none;border-radius:0 0 8px 8px;padding:20px;">
+      <div class="tier-wrap">
+        <div class="tier-card starter">
+          <div class="tier-name">Starter</div>
+          <div class="tier-price-wrap">
+            <span class="tier-currency">A$</span>
+            <input class="tier-inp" id="t_starter" type="number" value="497" min="0" oninput="calc()">
+            <span class="tier-currency">/mo</span>
+          </div>
+          <div class="tier-label">Entry level · core SMS recovery</div>
+          <div class="tier-margin">
+            <div class="tier-margin-pct calc-green" id="m_starter_pct">—</div>
+            <div class="tier-margin-lbl">Gross Margin</div>
+            <div class="tier-margin-profit" id="m_starter_profit">—</div>
+          </div>
+        </div>
+        <div class="tier-card growth">
+          <div class="tier-name">Growth ⭐</div>
+          <div class="tier-price-wrap">
+            <span class="tier-currency">A$</span>
+            <input class="tier-inp" id="t_growth" type="number" value="797" min="0" oninput="calc()">
+            <span class="tier-currency">/mo</span>
+          </div>
+          <div class="tier-label">Most popular · + WhatsApp + reporting</div>
+          <div class="tier-margin">
+            <div class="tier-margin-pct calc-green" id="m_growth_pct">—</div>
+            <div class="tier-margin-lbl">Gross Margin</div>
+            <div class="tier-margin-profit" id="m_growth_profit">—</div>
+          </div>
+        </div>
+        <div class="tier-card scale">
+          <div class="tier-name">Scale</div>
+          <div class="tier-price-wrap">
+            <span class="tier-currency">A$</span>
+            <input class="tier-inp" id="t_scale" type="number" value="1197" min="0" oninput="calc()">
+            <span class="tier-currency">/mo</span>
+          </div>
+          <div class="tier-label">Full service · + Google Ads management</div>
+          <div class="tier-margin">
+            <div class="tier-margin-pct calc-green" id="m_scale_pct">—</div>
+            <div class="tier-margin-lbl">Gross Margin</div>
+            <div class="tier-margin-profit" id="m_scale_profit">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEATURES -->
+      <table style="margin-top:4px;">
+        <thead><tr>
+          <th>Feature</th>
+          <th class="right">Starter</th>
+          <th class="right">Growth</th>
+          <th class="right">Scale</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="cell-label">Missed call auto-SMS</td><td class="feat-check">✓</td><td class="feat-check">✓</td><td class="feat-check">✓</td></tr>
+          <tr><td class="cell-label">AI-powered SMS replies</td><td class="feat-check">✓</td><td class="feat-check">✓</td><td class="feat-check">✓</td></tr>
+          <tr><td class="cell-label">WhatsApp channel</td><td class="feat-cross">—</td><td class="feat-check">✓</td><td class="feat-check">✓</td></tr>
+          <tr><td class="cell-label">Monthly results report</td><td class="feat-cross">—</td><td class="feat-check">✓</td><td class="feat-check">✓</td></tr>
+          <tr><td class="cell-label">Dedicated AU phone number</td><td class="feat-check">✓</td><td class="feat-check">✓</td><td class="feat-check">✓</td></tr>
+          <tr><td class="cell-label">Google Ads management</td><td class="feat-cross">—</td><td class="feat-cross">—</td><td class="feat-check">✓</td></tr>
+          <tr><td class="cell-label">Priority support</td><td class="feat-cross">—</td><td class="feat-cross">—</td><td class="feat-check">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CAC PAYBACK -->
+  <div class="section">
+    <div class="section-title">B · Google Ads CAC — Payback & LTV Analysis</div>
+    <div style="background:#0a1220;border:1px solid #1a2840;border-top:none;border-radius:0 0 8px 8px;padding:20px;">
+      <div style="margin-bottom:14px;font-size:0.8rem;color:#6a8faf;">
+        Client lifetime (months): <input class="inp" id="p_lifetime" type="number" value="18" min="1" style="width:70px;display:inline-block;" oninput="calc()">
+        <span style="margin-left:8px;font-size:0.75rem;color:#4a6070;">Conservative estimate — adjust based on your experience</span>
+      </div>
+      <div class="payback-grid">
+        <div class="payback-card">
+          <div class="payback-tier">Starter</div>
+          <div class="payback-row"><span class="payback-row-lbl">Monthly profit (USD)</span><span class="payback-row-val" id="pb_s_profit">—</span></div>
+          <div class="payback-row"><span class="payback-row-lbl">Total CAC (USD)</span><span class="payback-row-val" id="pb_s_cac">—</span></div>
+          <div class="payback-row"><span class="payback-row-lbl">Payback period</span><span class="payback-row-val calc-amber" id="pb_s_payback">—</span></div>
+          <div class="payback-row"><span class="payback-row-lbl">LTV (USD)</span><span class="payback-row-val" id="pb_s_ltv">—</span></div>
+          <div class="payback-row"><span class="payback-row-lbl">LTV : CAC ratio</span><span class="payback-row-val calc-green" id="pb_s_ratio">—</span></div>
+        </div>
+        <div class="payback-card">
+          <div class="payback-tier">Growth ⭐</div>
+          <div class="payback-row"><span class="payback-row-lbl">Monthly profit (USD)</span><span class="payback-row-val" id="pb_g_profit">—</span></div>
+          <div class="payback-row"><span class="payback-row-lbl">Total CAC (USD)</span><span class="payback-row-val" id="pb_g_cac">—</span></div>
+          <div class="payback-row"><span class="payback-row-lbl">Payback period</span><span class="payback-row-val calc-amber" id="pb_g_payback">—</span></div>
+          <div class="payback-row"><span class="payback-row-lbl">LTV (USD)</span><span class="payback-row-val" id="pb_g_ltv">—</span></div>
+          <div class="payback-row"><span class="payback-row-lbl">LTV : CAC ratio</span><span class="payback-row-val calc-green" id="pb_g_ratio">—</span></div>
+        </div>
+        <div class="payback-card">
+          <div class="payback-tier">Scale</div>
+          <div class="payback-row"><span class="payback-row-lbl">Monthly profit (USD)</span><span class="payback-row-val" id="pb_sc_profit">—</span></div>
+          <div class="payback-row"><span class="payback-row-lbl">Total CAC (USD)</span><span class="payback-row-val" id="pb_sc_cac">—</span></div>
+          <div class="payback-row"><span class="payback-row-lbl">Payback period</span><span class="payback-row-val calc-amber" id="pb_sc_payback">—</span></div>
+          <div class="payback-row"><span class="payback-row-lbl">LTV (USD)</span><span class="payback-row-val" id="pb_sc_ltv">—</span></div>
+          <div class="payback-row"><span class="payback-row-lbl">LTV : CAC ratio</span><span class="payback-row-val calc-green" id="pb_sc_ratio">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCALE ECONOMICS -->
+  <div class="section">
+    <div class="section-title">C · Scale Economics — Growth Tier (AUD revenue, USD costs)</div>
+    <table class="scale-table">
+      <thead><tr>
+        <th>Metric</th>
+        <th class="right">1 Client</th>
+        <th class="right">3 Clients</th>
+        <th class="right">5 Clients</th>
+        <th class="right">10 Clients</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="cell-label">Monthly revenue (AUD)</td>
+          <td class="cell-right"><span class="calc" id="sc_rev1">—</span></td>
+          <td class="cell-right"><span class="calc" id="sc_rev3">—</span></td>
+          <td class="cell-right"><span class="calc" id="sc_rev5">—</span></td>
+          <td class="cell-right"><span class="calc" id="sc_rev10">—</span></td>
+        </tr>
+        <tr>
+          <td class="cell-label">GHL plan cost (USD)</td>
+          <td class="cell-right"><span class="calc" id="sc_ghl1">$97</span></td>
+          <td class="cell-right"><span class="calc" id="sc_ghl3">$297</span></td>
+          <td class="cell-right"><span class="calc" id="sc_ghl5">$297</span></td>
+          <td class="cell-right"><span class="calc" id="sc_ghl10">$297</span></td>
+        </tr>
+        <tr>
+          <td class="cell-label">GHL cost per client (USD)</td>
+          <td class="cell-right"><span class="calc" id="sc_ghlpc1">—</span></td>
+          <td class="cell-right"><span class="calc" id="sc_ghlpc3">—</span></td>
+          <td class="cell-right"><span class="calc" id="sc_ghlpc5">—</span></td>
+          <td class="cell-right"><span class="calc" id="sc_ghlpc10">—</span></td>
+        </tr>
+        <tr class="row-total">
+          <td class="cell-label">Est. gross margin %</td>
+          <td class="cell-right"><span class="calc calc-green" id="sc_mg1">—</span></td>
+          <td class="cell-right"><span class="calc calc-green" id="sc_mg3">—</span></td>
+          <td class="cell-right"><span class="calc calc-green" id="sc_mg5">—</span></td>
+          <td class="cell-right"><span class="calc calc-green" id="sc_mg10">—</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- STRATEGY NOTES -->
+  <div class="section">
+    <div class="section-title">D · Google Ads Strategy Notes</div>
+    <div style="background:#0a1220;border:1px solid #1a2840;border-top:none;border-radius:0 0 8px 8px;padding:16px;">
+      <ul class="strategy-list">
+        <li class="strategy-item"><strong>Target keywords</strong>"emergency plumber Sydney", "plumber near me [suburb]", "blocked drain Sydney" — high intent, high CPC but quality leads who need a plumber now.</li>
+        <li class="strategy-item"><strong>Campaign structure</strong>Location-target specific Sydney suburbs. Use call extensions so clicks can ring directly — easier for plumbers to track. Start with Search only, no Display.</li>
+        <li class="strategy-item"><strong>Who pays for the ads?</strong>YOU pay during the 30-day trial as part of your CAC. Once they convert to paying, discuss whether to include ad management in the Scale tier or charge it as an add-on.</li>
+        <li class="strategy-item"><strong>Protecting yourself</strong>Set a hard daily cap. Never let the trial run beyond 30 days without a conversion decision. Make the trial terms clear upfront in writing.</li>
+        <li class="strategy-item"><strong>The conversion pitch</strong>After 30 days: show them leads generated, calls received, jobs booked. Calculate their revenue from recovered work vs your monthly fee. If the ROI is clear, the close should be easy.</li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- end panel-1 -->
+
+</div><!-- end .main -->
+
+<script>
+const STORAGE_KEY = 'nr_pricing_v2';
+const DEFAULTS = {
+  a_make:9, a_ghl1:97, a_ghl2:297, a_oai:30, a_tools:125,
+  b_calls:200, b_sms_per:2, b_sms_cost:0.05, b_wa:60, b_wa_cost:0.012, b_tokens:300, b_tok_cost:0.375,
+  c_phone:5, c_domain:0.83,
+  d_days:30, d_daily:40, d_fx:0.65, d_cpc:9.50, d_cvr:12, d_close:65, d_hours:4, d_rate:75,
+  t_starter:497, t_growth:797, t_scale:1197,
+  p_lifetime:18
+};
+
+function v(id) { return parseFloat(document.getElementById(id).value) || 0; }
+function usd(n) { return '$' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function aud(n) { return 'A$' + n.toLocaleString('en-AU', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function pct(n) { return (n*100).toFixed(1) + '%'; }
+function set(id, val) { document.getElementById(id).textContent = val; }
+
+function calc() {
+  // ── SECTION A ──
+  const make = v('a_make'), ghl1 = v('a_ghl1'), ghl2 = v('a_ghl2'), oai = v('a_oai'), tools = v('a_tools');
+  const a_total = make + ghl1 + oai + tools;
+  set('a_total', usd(a_total));
+
+  // ── SECTION B / C ──
+  const calls = v('b_calls'), sms_per = v('b_sms_per'), sms_cost = v('b_sms_cost');
+  const wa = v('b_wa'), wa_cost = v('b_wa_cost');
+  const tokens = v('b_tokens'), tok_cost = v('b_tok_cost');
+  const phone = v('c_phone'), domain = v('c_domain');
+
+  const c_sms = calls * sms_per * sms_cost;
+  const c_wa  = wa * wa_cost;
+  const c_oai = (calls * sms_per * tokens / 1000000) * tok_cost;
+  const c_shared = make + ghl1 + oai + tools;
+  const c_total = phone + domain + c_sms + c_wa + c_oai + c_shared;
+
+  set('c_sms', usd(c_sms));
+  set('c_wa', usd(c_wa));
+  set('c_oai', usd(c_oai));
+  set('c_shared', usd(c_shared));
+  set('c_total', usd(c_total));
+
+  // ── SECTION D (CAC) ──
+  const days = v('d_days'), daily = v('d_daily'), fx = v('d_fx');
+  const cpc = v('d_cpc'), cvr = v('d_cvr'), close = v('d_close');
+  const hours = v('d_hours'), rate = v('d_rate');
+
+  const d_total_aud = days * daily;
+  const d_total_usd = d_total_aud * fx;
+  const d_clicks = cpc > 0 ? Math.round(d_total_usd / cpc) : 0;
+  const d_leads = Math.round(d_clicks * (cvr / 100));
+  const d_cac_ads = close > 0 ? d_total_usd / (close / 100) : 0;
+  const d_time_cost = hours * rate;
+  const d_cac_total = d_cac_ads + d_time_cost;
+
+  set('d_total_aud', 'A$' + d_total_aud.toLocaleString('en-AU', {minimumFractionDigits:2}));
+  set('d_total_usd', usd(d_total_usd));
+  set('d_clicks', d_clicks.toLocaleString());
+  set('d_leads', d_leads.toLocaleString());
+  set('d_cac_ads', usd(d_cac_ads));
+  set('d_time_cost', usd(d_time_cost));
+  set('d_cac_total', usd(d_cac_total));
+
+  // ── PRICING & MARGINS ──
+  const p_s = v('t_starter'), p_g = v('t_growth'), p_sc = v('t_scale');
+  const rev_s_usd = p_s * fx, rev_g_usd = p_g * fx, rev_sc_usd = p_sc * fx;
+  const profit_s = rev_s_usd - c_total, profit_g = rev_g_usd - c_total, profit_sc = rev_sc_usd - c_total;
+  const mg_s = rev_s_usd > 0 ? profit_s / rev_s_usd : 0;
+  const mg_g = rev_g_usd > 0 ? profit_g / rev_g_usd : 0;
+  const mg_sc = rev_sc_usd > 0 ? profit_sc / rev_sc_usd : 0;
+
+  set('m_starter_pct', pct(mg_s));
+  set('m_growth_pct',  pct(mg_g));
+  set('m_scale_pct',   pct(mg_sc));
+  set('m_starter_profit', usd(profit_s) + ' profit/mo');
+  set('m_growth_profit',  usd(profit_g) + ' profit/mo');
+  set('m_scale_profit',   usd(profit_sc) + ' profit/mo');
+
+  // colour margin labels
+  ['m_starter_pct','m_growth_pct','m_scale_pct'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    const mg = [mg_s, mg_g, mg_sc][i];
+    el.className = 'tier-margin-pct ' + (mg >= 0.6 ? 'calc-green' : mg >= 0.3 ? 'calc-amber' : 'calc-red');
+  });
+
+  // ── CAC PAYBACK ──
+  const lifetime = v('p_lifetime');
+  function paybackCard(pfx, profit) {
+    const ltv = profit * lifetime;
+    const payback = profit > 0 ? Math.ceil(d_cac_total / profit) : Infinity;
+    const ratio = d_cac_total > 0 ? ltv / d_cac_total : 0;
+    set(pfx + '_profit', usd(profit));
+    set(pfx + '_cac', usd(d_cac_total));
+    set(pfx + '_payback', isFinite(payback) ? payback + ' months' : 'N/A');
+    set(pfx + '_ltv', usd(ltv));
+    set(pfx + '_ratio', ratio.toFixed(1) + 'x');
+    const ratioEl = document.getElementById(pfx + '_ratio');
+    ratioEl.className = 'payback-row-val ' + (ratio >= 5 ? 'calc-green' : ratio >= 3 ? 'calc-amber' : 'calc-red');
+  }
+  paybackCard('pb_s', profit_s);
+  paybackCard('pb_g', profit_g);
+  paybackCard('pb_sc', profit_sc);
+
+  // ── SCALE ECONOMICS ──
+  function scaleMg(n) {
+    const ghl = n === 1 ? ghl1 : ghl2;
+    const cost_per = phone + domain + c_sms + c_wa + c_oai + make + oai + tools + ghl/n;
+    const rev_usd = p_g * fx;
+    return rev_usd > 0 ? (rev_usd - cost_per) / rev_usd : 0;
+  }
+  [1,3,5,10].forEach(n => {
+    const ghl = n === 1 ? ghl1 : ghl2;
+    set('sc_rev'+n, aud(p_g * n));
+    set('sc_ghl'+n, usd(ghl));
+    set('sc_ghlpc'+n, usd(ghl/n));
+    const el = document.getElementById('sc_mg'+n);
+    const mg = scaleMg(n);
+    el.textContent = pct(mg);
+    el.className = 'calc ' + (mg >= 0.7 ? 'calc-green' : mg >= 0.5 ? 'calc-amber' : 'calc-red');
+  });
+
+  saveState();
+}
+
+// ── PERSISTENCE ──
+function saveState() {
+  const state = {};
+  Object.keys(DEFAULTS).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) state[id] = el.value;
+  });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved) return;
+    Object.keys(DEFAULTS).forEach(id => {
+      const el = document.getElementById(id);
+      if (el && saved[id] !== undefined) el.value = saved[id];
+    });
+  } catch(e) {}
+}
+
+function resetAll() {
+  if (!confirm('Reset all inputs to default values?')) return;
+  Object.keys(DEFAULTS).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = DEFAULTS[id];
+  });
+  calc();
+}
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  document.querySelectorAll('.panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+}
+
+loadState();
+calc();
+</script>
+</body>
+</html>
